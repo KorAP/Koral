@@ -1135,6 +1135,13 @@ public class PoliqarpPlusQueryProcessor extends Antlr4AbstractQueryProcessor {
             Method startRule = PoliqarpPlusParser.class.getMethod("request");
             tree = (ParserRuleContext) startRule.invoke(parser,
                     (Object[]) null);
+
+            // Lexer errors don't throw: unrecognized characters would be
+            // dropped silently (the parser bails before reporting)
+            if (errorListener.getMessage() != null) {
+                addError(errorListener.generateFullErrorMsg());
+                tree = null;
+            }
         }
         // Some things went wrong ...
         catch (Exception e) {

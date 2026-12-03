@@ -215,6 +215,20 @@ public class PoliqarpPlusQueryProcessorTest {
 }
 
 
+    // issue #110
+    @Test
+    public void testUnrecognizedCharacters () throws JsonProcessingException, IOException {
+        String[] queries = {"[orth=a]\"", "\"\"-key\"", "\"\"\""};
+        for (String q : queries) {
+            qs.setQuery(q, "poliqarpplus");
+            assertTrue(q, qs.hasErrors());
+            res = mapper.readTree(qs.toJSON());
+            assertEquals(q, 302, res.at("/errors/0/0").asInt());
+            assertTrue(q, res.at("/query").isMissingNode());
+        }
+    }
+
+
     // issue #290
     @Test
     public void testVerbatimSpecialChars () throws JsonProcessingException, IOException {
