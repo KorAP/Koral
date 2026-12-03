@@ -6,6 +6,7 @@
        itself when turning literal keys into regexes (e.g. with /x) (#290).
      - [bugfix] Poliqarp+: Keep unquoted keys named "verbatim" or "regex"
        intact (#290).
+     - [security] Update to Java 25.
 
 0.52 2026-07-29
      - [bugfix] C2QL: Correcting serialization of "Der:sa" combined with e.g. "/+w1 Betrieb".
