@@ -215,6 +215,116 @@ public class PoliqarpPlusQueryProcessorTest {
 }
 
 
+    // issue #290
+    @Test
+    public void testVerbatimSpecialChars () throws JsonProcessingException, IOException {
+        String[][] cases = {
+            // query, expected key
+            {"[orth='\"']", "\""},
+            {"[orth='\\\\']", "\\"},
+            {"[orth='\\'']", "'"},
+            {"[orth='a\\\\\\'b']", "a\\'b"},
+            {"[orth='\\\\\\\\']", "\\\\"},
+            {"[orth='\\n']", "\\n"}, // unknown escapes are kept
+            {"[orth='a b']", "a b"},
+            {"[orth='.*']", ".*"},
+            {"'\"'", "\""},
+            {"'\\\\'", "\\"},
+        };
+        for (String[] c : cases) {
+            qs.setQuery(c[0], "poliqarpplus");
+            assertFalse(c[0], qs.hasErrors());
+            res = mapper.readTree(qs.toJSON());
+            assertEquals(c[0], "koral:term", res.at("/query/wrap/@type").asText());
+            assertEquals(c[0], c[1], res.at("/query/wrap/key").asText());
+            assertTrue(c[0], res.at("/query/wrap/type").isMissingNode());
+            assertEquals(c[0], "match:eq", res.at("/query/wrap/match").asText());
+        }
+
+        // verbatim with /x: backslash must be escaped for the regex
+        qs.setQuery("[orth='\\\\'/x]", "poliqarpplus");
+        assertFalse(qs.hasErrors());
+        res = mapper.readTree(qs.toJSON());
+        assertEquals(".*?\\\\.*?", res.at("/query/wrap/key").asText());
+        assertEquals("type:regex", res.at("/query/wrap/type").asText());
+
+        qs.setQuery("[orth='\\d.'/x]", "poliqarpplus");
+        assertFalse(qs.hasErrors());
+        res = mapper.readTree(qs.toJSON());
+        assertEquals(".*?\\\\d\\..*?", res.at("/query/wrap/key").asText());
+
+        // each metacharacter is escaped as itself, including '"'
+        String[][] xCases = {
+            {"[orth='a.*'/x]", ".*?a\\.\\*.*?"},
+            {"[orth='\"'/x]", ".*?\\\".*?"},
+            {"[orth='(a|b)?'/x]", ".*?\\(a\\|b\\)\\?.*?"},
+            {"[orth=a.b/x]", ".*?a\\.b.*?"},
+        };
+        for (String[] c : xCases) {
+            qs.setQuery(c[0], "poliqarpplus");
+            assertFalse(c[0], qs.hasErrors());
+            res = mapper.readTree(qs.toJSON());
+            assertEquals(c[0], c[1], res.at("/query/wrap/key").asText());
+        }
+
+        // unquoted words named like grammar rules are plain keys
+        String[][] wordCases = {
+            {"[orth=verbatim]", "/query/wrap/key"},
+            {"verbatim", "/query/wrap/key"},
+            {"[orth=regex]", "/query/wrap/key"},
+            {"regex", "/query/wrap/key"},
+            {"<corenlp/ne=verbatim>", "/query/wrap/key"},
+            {"<corenlp/ne=regex>", "/query/wrap/key"},
+            {"dependency(spacy/d=verbatim: [], [])", "/query/relation/wrap/key"},
+        };
+        for (String[] c : wordCases) {
+            qs.setQuery(c[0], "poliqarpplus");
+            assertFalse(c[0], qs.hasErrors());
+            res = mapper.readTree(qs.toJSON());
+            String expected = c[0].contains("regex") ? "regex" : "verbatim";
+            assertEquals(c[0], expected, res.at(c[1]).asText());
+            assertTrue(c[0], res.at(c[1].replace("key", "type")).isMissingNode());
+        }
+
+        // two verbatim tokens in sequence
+        qs.setQuery("[orth='\\\\'][orth='\"']", "poliqarpplus");
+        assertFalse(qs.hasErrors());
+        res = mapper.readTree(qs.toJSON());
+        assertEquals("\\", res.at("/query/operands/0/wrap/key").asText());
+        assertEquals("\"", res.at("/query/operands/1/wrap/key").asText());
+
+        // span
+        qs.setQuery("<corenlp/ne='LOC:part'>", "poliqarpplus");
+        assertFalse(qs.hasErrors());
+        res = mapper.readTree(qs.toJSON());
+        assertEquals("koral:span", res.at("/query/@type").asText());
+        assertEquals("LOC:part", res.at("/query/wrap/key").asText());
+        assertEquals("ne", res.at("/query/wrap/layer").asText());
+        assertEquals("corenlp", res.at("/query/wrap/foundry").asText());
+
+        qs.setQuery("<corenlp/ne='a\\'\"\\\\'>", "poliqarpplus");
+        assertFalse(qs.hasErrors());
+        res = mapper.readTree(qs.toJSON());
+        assertEquals("a'\"\\", res.at("/query/wrap/key").asText());
+
+        // relation
+        qs.setQuery("dependency(spacy/d='nsubj:pass': [], [])", "poliqarpplus");
+        assertFalse(qs.hasErrors());
+        res = mapper.readTree(qs.toJSON());
+        assertEquals("koral:relation", res.at("/query/relation/@type").asText());
+        assertEquals("nsubj:pass", res.at("/query/relation/wrap/key").asText());
+        assertEquals("d", res.at("/query/relation/wrap/layer").asText());
+        assertEquals("spacy", res.at("/query/relation/wrap/foundry").asText());
+
+        // span attribute with verbatim value
+        qs.setQuery("<cnx/c=vp class='a\\'\"\\\\'>", "poliqarpplus");
+        assertFalse(qs.hasErrors());
+        res = mapper.readTree(qs.toJSON());
+        assertEquals("class", res.at("/query/attr/key").asText());
+        assertEquals("a'\"\\", res.at("/query/attr/value").asText());
+}
+
+
     // todo:
     @Test
     public void testRegex () throws JsonProcessingException, IOException {

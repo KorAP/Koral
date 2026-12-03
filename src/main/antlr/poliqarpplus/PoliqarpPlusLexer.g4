@@ -93,4 +93,5 @@ HASH        : '#';
 
 REGEX             : RE_dquote;
 
-ESC_SQUOTE        : BACKSLASH SQUOTE;
+/* Verbatim string: single token, so that e.g. '"' and '\\' lex correctly; \' and \\ are escapes */
+VERBATIM          : '\'' ( '\\' . | ~['\\] )* '\'';

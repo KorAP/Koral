@@ -208,15 +208,8 @@ public class QueryUtils {
 
 
     public static String escapeRegexSpecialChars (String key) {
-        key.replace("\\", "\\\\");
-        Pattern p = Pattern
-                .compile("[.^$|?*+()\\[\\]{}]");
-        Matcher m = p.matcher(key);
-        while (m.find()) {
-            String match = m.group();
-            key = m.replaceAll("\\\\" + match);
-        }
-        return key;
+        // '"' starts a quoted string in Lucene regexes
+        return key.replaceAll("[\\\\.^$|?*+()\\[\\]{}\"]", "\\\\$0");
     }
 
 }

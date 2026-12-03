@@ -24,23 +24,23 @@ public class PQGrammarTest {
     public void squoutes_verbatim () {
 
     	 	 assertEquals(
-    	 	 "(request (query (segment (token (key (verbatim ' copil '))))) <EOF>)", 
+    	 	 "(request (query (segment (token (key (verbatim 'copil'))))) <EOF>)", 
     	 	 treeString("'copil'")
     	 	 );
 
               
             assertEquals(
-    	 	 "(request (query ' ' ') <EOF>)",   // not parsing the query
+    	 	 "(request (query (segment (token (key (verbatim ''))))) ' <EOF>)",   // trailing ' not parsed
     	 	 treeString("'''")
     	 	 );
                 assertEquals(
-    	 	 "(request (query ' ' -key ') <EOF>)",  // not parsing the query
+    	 	 "(request (query (sequence (segment (token (key (verbatim '')))) (segment (token (key -key))))) ' <EOF>)",  // trailing ' not parsed
     	 	 treeString("''-key'")
     	 	 );
 
 
             assertEquals(
-                "(request (query (segment (token (key (verbatim ' \\' '))))) <EOF>)",  
+                "(request (query (segment (token (key (verbatim '\\''))))) <EOF>)",  
                 treeString("'\\''")
                 );
     }
@@ -76,7 +76,7 @@ public class PQGrammarTest {
             treeString("\"?\"")
             );
       assertEquals(
-          "(request (query (segment (token (key (verbatim ' \\' '))))) <EOF>)",  // not parsing the query
+          "(request (query (segment (token (key (verbatim '\\''))))) <EOF>)",  // not parsing the query
           treeString("'\\''")
           );
 }

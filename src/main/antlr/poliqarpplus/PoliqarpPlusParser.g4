@@ -45,7 +45,7 @@ regex
 ;
 
 verbatim
-: SQUOTE (~SQUOTE | ESC_SQUOTE)* SQUOTE;
+: VERBATIM;
 
 
 key

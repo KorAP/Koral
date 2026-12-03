@@ -1,3 +1,12 @@
+0.53 2026-12-03
+     - [bugfix] Poliqarp+: Parse verbatim strings containing '"' or ending
+       in a backslash, and decode verbatim keys consistently in tokens,
+       spans and relations (#290).
+     - [bugfix] Escape backslashes, '"' and each regex metacharacter as
+       itself when turning literal keys into regexes (e.g. with /x) (#290).
+     - [bugfix] Poliqarp+: Keep unquoted keys named "verbatim" or "regex"
+       intact (#290).
+
 0.52 2026-07-29
      - [bugfix] C2QL: Correcting serialization of "Der:sa" combined with e.g. "/+w1 Betrieb".
      - [bugfix] in case above: corrected: same ClassId for different spans.

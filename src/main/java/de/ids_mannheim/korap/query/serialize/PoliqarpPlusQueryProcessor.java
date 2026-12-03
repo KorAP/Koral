@@ -361,9 +361,9 @@ public class PoliqarpPlusQueryProcessor extends Antlr4AbstractQueryProcessor {
             Map<String, Object> term = KoralObjectGenerator
                     .makeTerm();
 
-            String key = node.getChild(0).getText();
+            String key = getKeyText(node.getChild(0));
 
-            if (getNodeCat(node.getChild(0).getChild(0)).equals("regex")) {
+            if (node.getChild(0).getChild(0) instanceof PoliqarpPlusParser.RegexContext) {
                 isRegex = true;
                 term.put("type", "type:regex");
 
@@ -481,9 +481,9 @@ public class PoliqarpPlusQueryProcessor extends Antlr4AbstractQueryProcessor {
                 layer = "lemma";
             wrappedTerm.put("layer", layer);
         }
-        String key = keyNode.getText();
+        String key = getKeyText(keyNode);
         // check if key is regular expression
-        if (hasChild(keyNode, "regex")) {
+        if (keyNode.getChild(0) instanceof PoliqarpPlusParser.RegexContext) {
             // remove leading/trailing double quotes
             key = key.substring(1, key.length() - 1);
             wrappedTerm.put("type", "type:regex");
@@ -554,7 +554,7 @@ public class PoliqarpPlusQueryProcessor extends Antlr4AbstractQueryProcessor {
             if (layer != null)
                 term.put("layer", layer.getText());
             if (key != null)
-                term.put("key", key.getText());
+                term.put("key", getKeyText(key));
         }
         if (repetition != null) {
             Integer[] minmax = parseRepetition(repetition);
@@ -843,22 +843,9 @@ public class PoliqarpPlusQueryProcessor extends Antlr4AbstractQueryProcessor {
             if (foundryNode != null)
                 term.put("foundry", foundryNode.getText());
 
-            // process key: 'normal', 'verbatim' or regex?
-			if (getNodeCat(keyNode.getChild(0)).equals("verbatim")) {
+            key = getKeyText(keyNode);
 
-				// Get stream from hidden channel
-				TokenStream stream = parser.getTokenStream();
-				key = stream.getText(keyNode.getChild(0).getSourceInterval());
-
-				if (key.startsWith("'") && key.endsWith("'"))
-					key = key.substring(1, key.length()-1).replaceAll("\\\\\\\\","\\\\").replaceAll("\\\\'", "'");
-
-			}
-			else {
-				key = keyNode.getText();
-			};
-
-            if (getNodeCat(keyNode.getChild(0)).equals("regex")) {
+            if (keyNode.getChild(0) instanceof PoliqarpPlusParser.RegexContext) {
                 isRegex = true;
                 term.put("type", "type:regex");
                 // remove leading and trailing quotes
@@ -986,6 +973,20 @@ public class PoliqarpPlusQueryProcessor extends Antlr4AbstractQueryProcessor {
             return termGroup;
         }
         return null;
+    }
+
+
+    /**
+     * Returns the text of a key node, with verbatim strings
+     * unquoted and their escapes \' and \\ decoded (single pass).
+     */
+    private String getKeyText (ParseTree keyNode) {
+        String key = keyNode.getText();
+        // instanceof, as an unquoted key named "verbatim" has that category text
+        if (keyNode.getChild(0) instanceof PoliqarpPlusParser.VerbatimContext)
+            return key.substring(1, key.length() - 1)
+                    .replaceAll("\\\\([\\\\'])", "$1");
+        return key;
     }
 
 
