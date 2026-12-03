@@ -1017,6 +1017,35 @@ public class CQPQueryProcessorTest extends BaseQueryTest {
         assertEquals("frames:isAround", result.at("/query/frames/0").asText());
         assertEquals("s", result.at("/query/operands/0/wrap/key").asText());
         assertEquals("VVFIN", result.at("/query/operands/1/wrap/key").asText());
+
+        // issue #179: keep foundry and layer of the span
+        query = "[tt/p=\"NN\"] within <corenlp/c=NP>";
+        qs.setQuery(query, "CQP");
+        result = mapper.readTree(qs.toJSON());
+        assertFalse(qs.hasErrors());
+        assertEquals("operation:position", result.at("/query/operation").asText());
+        assertEquals("frames:isAround", result.at("/query/frames/0").asText());
+        assertEquals("koral:span", result.at("/query/operands/0/@type").asText());
+        assertEquals("NP", result.at("/query/operands/0/wrap/key").asText());
+        assertEquals("corenlp", result.at("/query/operands/0/wrap/foundry").asText());
+        assertEquals("c", result.at("/query/operands/0/wrap/layer").asText());
+        assertEquals("NN", result.at("/query/operands/1/wrap/key").asText());
+        assertEquals("tt", result.at("/query/operands/1/wrap/foundry").asText());
+
+        query = "[p='VVFIN'] within <base/s=s>";
+        qs.setQuery(query, "CQP");
+        result = mapper.readTree(qs.toJSON());
+        assertEquals("base", result.at("/query/operands/0/wrap/foundry").asText());
+        assertEquals("s", result.at("/query/operands/0/wrap/layer").asText());
+
+        // attributes are kept as well
+        query = "[p='VVFIN'] within <corenlp/c=NP class=\"x\">";
+        qs.setQuery(query, "CQP");
+        result = mapper.readTree(qs.toJSON());
+        assertFalse(qs.hasErrors());
+        assertEquals("NP", result.at("/query/operands/0/wrap/key").asText());
+        assertEquals("class", result.at("/query/operands/0/attr/key").asText());
+        assertEquals("x", result.at("/query/operands/0/attr/value").asText());
    }
 
     @Test

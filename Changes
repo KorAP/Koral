@@ -9,6 +9,8 @@
      - [security] Update to Java 25.
      - [bugfix] Poliqarp+: Report unrecognized characters (e.g. a stray
        '"') as errors instead of ignoring them (#110).
+     - [bugfix] CQP: Keep foundry, layer and attributes of spans in
+       "within" (#179).
 
 0.52 2026-07-29
      - [bugfix] C2QL: Correcting serialization of "Der:sa" combined with e.g. "/+w1 Betrieb".

@@ -986,6 +986,14 @@ public class CQPQueryProcessor extends Antlr4AbstractQueryProcessor {
 
     
     private void processSpan (ParseTree node) {
+        Map<String, Object> span = makeSpan(node);
+        putIntoSuperObject(span);
+        objectStack.push(span);
+        stackedObjects++;
+    }
+
+
+    private Map<String, Object> makeSpan (ParseTree node) {
         List<ParseTree> negations = getChildrenWithCat(node, "!");
         boolean negated = false;
         if (negations.size() % 2 == 1)
@@ -1047,9 +1055,7 @@ public class CQPQueryProcessor extends Antlr4AbstractQueryProcessor {
                 termGroupNode, negated, "span");
             span.put("attr", termOrTermGroup);
         }
-        putIntoSuperObject(span);    
-        objectStack.push(span);
-        stackedObjects++;
+        return span;
     }
 
 
@@ -1250,9 +1256,16 @@ public class CQPQueryProcessor extends Antlr4AbstractQueryProcessor {
     @SuppressWarnings("unchecked")
     private void processWithin (ParseTree node) {
         ParseTree domainNode = node.getChild(1);
-        String domain = getNodeCat(getFirstChildWithCat(domainNode,"skey").getChild(0));
-        Map<String, Object> span = KoralObjectGenerator
-            .makeSpan(domain);
+        Map<String, Object> span;
+        // <foundry/layer=key ...> keeps foundry, layer and attributes
+        if (getNodeCat(domainNode).equals("span")) {
+            span = makeSpan(domainNode);
+        }
+        else {
+            String domain = getNodeCat(
+                    getFirstChildWithCat(domainNode, "skey").getChild(0));
+            span = KoralObjectGenerator.makeSpan(domain);
+        }
         Map<String, Object> queryObj = (Map<String, Object>) requestMap
             .get("query");
         ArrayList<KoralFrame> frames = new ArrayList<KoralFrame>();
