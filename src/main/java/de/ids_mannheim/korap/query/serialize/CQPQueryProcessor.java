@@ -789,7 +789,8 @@ public class CQPQueryProcessor extends Antlr4AbstractQueryProcessor {
      */
     private void processEmptyTokenSequence (ParseTree node) {
 	    
-		Map<String, Object> lastobj= objectStack.getLast();
+		// null for a query of empty tokens only, e.g. [] or [] within s (#292)
+		Map<String, Object> lastobj = objectStack.peekLast();
 		
         Integer[] minmax = parseEmptySegments(node);
         // object will be either a repetition group or a single empty token
@@ -804,7 +805,7 @@ public class CQPQueryProcessor extends Antlr4AbstractQueryProcessor {
         }
 
         // check if frames:isAround and ignore the emptyTokens if the case, for the <s> []* token []* </s> situations;
-        if (lastobj.containsKey("frames")) {
+        if (lastobj != null && lastobj.containsKey("frames")) {
             if (!getNodeCat(node.getParent()).equals("emptyTokenSequenceAround")) {
                 putIntoSuperObject(object);
                 objectStack.push(object);

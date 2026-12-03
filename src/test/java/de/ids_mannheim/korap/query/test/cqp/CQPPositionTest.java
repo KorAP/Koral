@@ -515,4 +515,28 @@ public class CQPPositionTest extends BaseQueryTest{
         assertEquals("copil", result.at("/query/operands/1/operands/1/wrap/key").asText()); 
     }
 
+    // #292
+    @Test
+    public void testEmptyTokensOnly () throws JsonProcessingException {
+        query = "[]";
+        result = runQuery(query);
+        assertTrue(result.at("/errors").isMissingNode());
+        assertEquals("koral:token", result.at("/query/@type").asText());
+
+        // Like []{2}
+        query = "[] []";
+        result = runQuery(query);
+        assertTrue(result.at("/errors").isMissingNode());
+        assertEquals("operation:repetition", result.at("/query/operation").asText());
+        assertEquals(2, result.at("/query/boundary/min").asInt());
+        assertEquals(2, result.at("/query/boundary/max").asInt());
+        assertEquals("koral:token", result.at("/query/operands/0/@type").asText());
+
+        query = "[] within s";
+        result = runQuery(query);
+        assertTrue(result.at("/errors").isMissingNode());
+        assertEquals("operation:position", result.at("/query/operation").asText());
+        assertEquals("s", result.at("/query/operands/0/wrap/key").asText());
+        assertEquals("koral:token", result.at("/query/operands/1/@type").asText());
+    }
 }

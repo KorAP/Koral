@@ -11,6 +11,8 @@
        '"') as errors instead of ignoring them (#110).
      - [bugfix] CQP: Keep foundry, layer and attributes of spans in
        "within" (#179).
+     - [bugfix] CQP: Serialize queries of empty tokens only, such as []
+       or [] within s, instead of failing (#292).
 
 0.52 2026-07-29
      - [bugfix] C2QL: Correcting serialization of "Der:sa" combined with e.g. "/+w1 Betrieb".
